@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tipster IA</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f4f7f6;
+        color: #17211f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #ffffff;
+        border-bottom: 1px solid #dbe4e1;
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 14px 18px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 1.2;
+      }
+
+      button {
+        border: 1px solid #0f766e;
+        border-radius: 8px;
+        background: #0f766e;
+        color: #ffffff;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 650;
+        min-height: 38px;
+        padding: 0 14px;
+      }
+
+      button.secondary {
+        background: #ffffff;
+        color: #0f766e;
+      }
+
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 18px;
+      }
+
+      .status {
+        margin: 12px 0 18px;
+        color: #52615d;
+      }
+
+      .controls {
+        align-items: end;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 180px minmax(180px, 1fr) auto;
+        margin-bottom: 14px;
+      }
+
+      label {
+        color: #52615d;
+        display: grid;
+        font-size: 13px;
+        gap: 4px;
+      }
+
+      input,
+      select {
+        border: 1px solid #dbe4e1;
+        border-radius: 8px;
+        font: inherit;
+        min-height: 38px;
+        padding: 0 10px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 12px;
+      }
+
+      .combos {
+        margin-top: 26px;
+      }
+
+      .card {
+        background: #ffffff;
+        border: 1px solid #dbe4e1;
+        border-radius: 8px;
+        cursor: pointer;
+        padding: 14px;
+        transition: border-color 0.15s ease, transform 0.15s ease;
+      }
+
+      .card:hover {
+        border-color: #0f766e;
+        transform: translateY(-1px);
+      }
+
+      .meta,
+      .teams,
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .meta,
+      .foot {
+        justify-content: space-between;
+        color: #52615d;
+        font-size: 13px;
+      }
+
+      .teams {
+        margin: 14px 0;
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .team {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .team img {
+        width: 26px;
+        height: 26px;
+        object-fit: contain;
+      }
+
+      .team span,
+      .league {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      dialog {
+        border: 0;
+        border-radius: 8px;
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.28);
+        max-width: 560px;
+        width: calc(100% - 28px);
+        padding: 0;
+      }
+
+      dialog::backdrop {
+        background: rgba(15, 23, 42, 0.45);
+      }
+
+      .modal {
+        padding: 18px;
+      }
+
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .modal h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+
+      .prob {
+        margin-top: 16px;
+      }
+
+      .prob-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 54px;
+        align-items: center;
+        gap: 12px;
+        margin: 12px 0;
+      }
+
+      .track {
+        height: 10px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e4ece9;
+      }
+
+      .fill {
+        height: 100%;
+        border-radius: inherit;
+        background: #0f766e;
+      }
+
+      .note {
+        border-left: 3px solid #0f766e;
+        margin-top: 18px;
+        padding: 10px 12px;
+        background: #eef8f6;
+        color: #243330;
+      }
+
+      .section-title {
+        margin: 18px 0 8px;
+        font-size: 15px;
+      }
+
+      .stats-grid,
+      .market-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 8px;
+      }
+
+      .stat-box,
+      .market-box,
+      .combo-card {
+        border: 1px solid #dbe4e1;
+        border-radius: 8px;
+        padding: 10px;
+        background: #ffffff;
+      }
+
+      .stat-box strong,
+      .market-box strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .stat-line,
+      .market-line,
+      .combo-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 3px 0;
+        color: #52615d;
+        font-size: 13px;
+      }
+
+      .combo-card {
+        padding: 14px;
+      }
+
+      .combo-card h3 {
+        margin: 0 0 8px;
+      }
+
+      .combo-pick {
+        border-top: 1px solid #e4ece9;
+        margin-top: 10px;
+        padding-top: 10px;
+      }
+
+      .combo-pick strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .card-combos {
+        border-top: 1px solid #e4ece9;
+        margin-top: 12px;
+        padding-top: 10px;
+      }
+
+      .card-combo {
+        background: #eef8f6;
+        border-radius: 8px;
+        color: #243330;
+        margin-top: 8px;
+        padding: 8px;
+      }
+
+      .card-combo-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+
+      .card-combo small {
+        color: #52615d;
+        display: block;
+      }
+
+      @media (max-width: 560px) {
+        .bar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .controls {
+          grid-template-columns: 1fr;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <h1>Tipster IA</h1>
+        <button id="refresh" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="controls">
+        <label>
+          Fecha
+          <input id="dateFilter" type="date" />
+        </label>
+        <label>
+          Buscar equipo o liga
+          <input id="searchFilter" type="search" placeholder="Boca, River, Arsenal..." />
+        </label>
+        <button id="applyFilters" type="button">Aplicar</button>
+      </section>
+      <p id="status" class="status">Cargando partidos...</p>
+      <section>
+        <h2>Mejores picks</h2>
+        <p id="bestStatus" class="status">Cargando ranking...</p>
+        <div id="bestPicks" class="grid"></div>
+      </section>
+      <section id="matches" class="grid" aria-live="polite"></section>
+      <p id="comboStatus" class="status">Cargando combinadas...</p>
+      <section>
+        <h2>Historial</h2>
+        <p id="historyStatus" class="status">Cargando resultados pasados...</p>
+        <div id="history" class="grid"></div>
+      </section>
+    </main>
+
+    <dialog id="predictionDialog">
+      <div class="modal">
+        <div class="modal-head">
+          <div>
+            <h2 id="modalTitle">Probabilidades</h2>
+            <div id="modalSubtitle" class="status"></div>
+          </div>
+          <button class="secondary" type="button" onclick="predictionDialog.close()">Cerrar</button>
+        </div>
+        <div id="predictionBody"></div>
+      </div>
+    </dialog>
+
+    <script>
+      const statusEl = document.querySelector("#status");
+      const matchesEl = document.querySelector("#matches");
+      const dialog = document.querySelector("#predictionDialog");
+      const modalTitle = document.querySelector("#modalTitle");
+      const modalSubtitle = document.querySelector("#modalSubtitle");
+      const predictionBody = document.querySelector("#predictionBody");
+      const comboStatusEl = document.querySelector("#comboStatus");
+      const bestStatusEl = document.querySelector("#bestStatus");
+      const bestPicksEl = document.querySelector("#bestPicks");
+      const historyStatusEl = document.querySelector("#historyStatus");
+      const historyEl = document.querySelector("#history");
+      const dateFilterEl = document.querySelector("#dateFilter");
+      const searchFilterEl = document.querySelector("#searchFilter");
+      let latestMatches = [];
+      let comboPicksByFixture = new Map();
+
+      document.querySelector("#refresh").addEventListener("click", () => {
+        loadDashboard(true);
+      });
+      document.querySelector("#applyFilters").addEventListener("click", () => loadDashboard(false));
+      searchFilterEl.addEventListener("input", renderMatches);
+
+      dateFilterEl.value = new Date().toISOString().slice(0, 10);
+
+      function queryParams(refresh = false) {
+        const params = new URLSearchParams();
+        if (dateFilterEl.value) params.set("date", dateFilterEl.value);
+        if (refresh) params.set("refresh", "true");
+        const query = params.toString();
+        return query ? `?${query}` : "";
+      }
+
+      async function loadDashboard(refresh = false) {
+        await loadMatches(refresh);
+        await loadCombinations(refresh);
+        await loadHistory(refresh);
+      }
+
+      function fmtTime(value) {
+        if (!value) return "Hora sin dato";
+        const date = new Date(value);
+        return Number.isNaN(date.getTime())
+          ? "Hora sin dato"
+          : date.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function logo(url) {
+        return url ? `<img src="${url}" alt="" loading="lazy" />` : "";
+      }
+
+      function translateStatus(value) {
+        const labels = {
+          "Not Started": "No iniciado",
+          "Match Finished": "Finalizado",
+          "First Half": "Primer tiempo",
+          "Second Half": "Segundo tiempo",
+          "Halftime": "Entretiempo",
+          "Time to be defined": "Horario a definir",
+          "Match Postponed": "Postergado",
+          "Match Cancelled": "Cancelado",
+          "Match Abandoned": "Suspendido",
+        };
+        return labels[value] || value || "Programado";
+      }
+
+      function translateMarket(value) {
+        const labels = {
+          "Match Winner": "Ganador del partido",
+          "Goals Over/Under": "Mas/menos goles",
+          "Goals Over/Under First Half": "Mas/menos goles - primer tiempo",
+          "Goals Over/Under - Second Half": "Mas/menos goles - segundo tiempo",
+          "Both Teams Score": "Ambos equipos anotan",
+          "Both Teams Score - First Half": "Ambos anotan - primer tiempo",
+          "Home Team Exact Goals Number": "Goles exactos del local",
+          "Away Team Exact Goals Number": "Goles exactos del visitante",
+          "Results/Both Teams Score": "Resultado y ambos anotan",
+          "Result/Total Goals": "Resultado y total de goles",
+          "Corners Over Under": "Mas/menos corners",
+          "Home Team Total Goals(1st Half)": "Goles local - primer tiempo",
+        };
+        return labels[value] || value || "Mercado";
+      }
+
+      function translateOption(value) {
+        const text = String(value ?? "");
+        const labels = {
+          "Home": "Local",
+          "Draw": "Empate",
+          "Away": "Visitante",
+          "Yes": "Si",
+          "No": "No",
+        };
+        if (labels[text]) return labels[text];
+        return text
+          .replaceAll("Over", "Mas de")
+          .replaceAll("Under", "Menos de")
+          .replaceAll("more", "mas de")
+          .replaceAll("Home", "Local")
+          .replaceAll("Away", "Visitante")
+          .replaceAll("Draw", "Empate")
+          .replaceAll("Yes", "Si")
+          .replaceAll("No", "No");
+      }
+
+      function translateAdvice(value) {
+        if (!value) return "";
+        return String(value)
+          .replaceAll("Double chance", "Doble oportunidad")
+          .replaceAll("draw or", "empate o")
+          .replaceAll(" or ", " o ")
+          .replaceAll("Win or draw", "Gana o empata")
+          .replaceAll("Winner", "Ganador")
+          .replaceAll("Home", "Local")
+          .replaceAll("Away", "Visitante")
+          .replaceAll("Draw", "Empate");
+      }
+
+      async function loadMatches(refresh = false) {
+        statusEl.textContent = "Cargando partidos...";
+        matchesEl.innerHTML = "";
+
+        try {
+          const response = await fetch(`/matches/today${queryParams(refresh)}`);
+          const data = await response.json();
+          if (!data.ok) throw new Error(data.error || "No se pudieron cargar los partidos");
+
+          latestMatches = data.matches || [];
+          statusEl.textContent = `${data.count} partidos encontrados para hoy: Primera Argentina, Champions y sus equipos en otras copas`;
+          renderMatches();
+        } catch (error) {
+          statusEl.textContent = error.message;
+        }
+      }
+
+      function renderMatches() {
+        const term = searchFilterEl.value.trim().toLowerCase();
+        const visibleMatches = latestMatches.filter((match) => {
+          if (!term) return true;
+          return [
+            match.league?.name,
+            match.league?.country,
+            match.home_team?.name,
+            match.away_team?.name,
+          ].some((value) => String(value || "").toLowerCase().includes(term));
+        });
+
+        matchesEl.innerHTML = visibleMatches
+          .map((match) => `
+            <article class="card" tabindex="0" data-id="${match.match_id}">
+              <div class="meta">
+                <strong class="league">${match.league?.name || "Liga sin dato"}</strong>
+                <span>${fmtTime(match.date)}</span>
+              </div>
+              <div class="teams">
+                <div class="team">${logo(match.home_team?.logo)}<span>${match.home_team?.name || "Local"}</span></div>
+                <div class="team">${logo(match.away_team?.logo)}<span>${match.away_team?.name || "Visitante"}</span></div>
+              </div>
+              <div class="foot">
+                <span>${translateStatus(match.status?.long)}</span>
+                <span>${match.league?.round || ""}</span>
+              </div>
+              ${cardCombos(match.match_id)}
+            </article>
+          `)
+          .join("");
+
+        for (const card of matchesEl.querySelectorAll(".card")) {
+          card.addEventListener("click", () => showPrediction(card.dataset.id));
+          card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") showPrediction(card.dataset.id);
+          });
+        }
+      }
+
+      async function loadCombinations(refresh = false) {
+        comboStatusEl.textContent = "Cargando combinadas...";
+
+        try {
+          const response = await fetch(`/matches/combinations${queryParams(refresh)}`);
+          const data = await response.json();
+          if (!data.ok) throw new Error(data.error || "No se pudieron cargar las combinadas");
+
+          comboPicksByFixture = new Map();
+          for (const combo of data.combinations || []) {
+            for (const pick of combo.picks || []) {
+              const current = comboPicksByFixture.get(String(pick.fixture_id)) || [];
+              current.push({...pick, combo_name: combo.name, combo_risk: combo.risk});
+              comboPicksByFixture.set(String(pick.fixture_id), current);
+            }
+          }
+          comboStatusEl.textContent = `Combinadas cargadas en las tarjetas de los partidos`;
+          renderBestPicksFromCombinations(data.combinations || []);
+          renderMatches();
+        } catch (error) {
+          comboStatusEl.textContent = error.message;
+          bestStatusEl.textContent = error.message;
+        }
+      }
+
+      function renderBestPicksFromCombinations(combinations) {
+        const picks = [];
+        const seen = new Set();
+        for (const combo of combinations) {
+          for (const pick of combo.picks || []) {
+            const key = `${pick.fixture_id}:${pick.market}:${pick.pick}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            picks.push({...pick, combo_name: combo.name});
+          }
+        }
+
+        picks.sort((a, b) => {
+          const confidenceScore = {alta: 3, media: 2, baja: 1};
+          return (
+            (confidenceScore[b.confidence] || 0) - (confidenceScore[a.confidence] || 0)
+            || (b.value_gap ?? -99) - (a.value_gap ?? -99)
+            || (b.probability ?? 0) - (a.probability ?? 0)
+          );
+        });
+
+        bestStatusEl.textContent = `${picks.length} picks destacados`;
+        bestPicksEl.innerHTML = picks.slice(0, 10).map(bestPickCard).join("");
+      }
+
+      function bestPickCard(pick) {
+        return `
+          <article class="combo-card">
+            <h3>${pick.match}</h3>
+            <div class="combo-line"><span>Pick</span><b>${translateOption(pick.pick)}</b></div>
+            <div class="combo-line"><span>Mercado</span><b>${translateMarket(pick.market)}</b></div>
+            <div class="combo-line"><span>Confianza</span><b>${pick.confidence || "S/D"}</b></div>
+            <div class="combo-line"><span>Stake</span><b>${pick.stake || "S/D"}</b></div>
+            <div class="combo-line"><span>Valor</span><b>${pick.value_gap ?? "S/D"}%</b></div>
+            <div class="combo-line"><span>Cuota</span><b>${pick.odd ?? "S/D"}</b></div>
+            <p class="status">${pick.explanation || pick.reason || ""}</p>
+          </article>
+        `;
+      }
+
+      async function loadHistory(refresh = false) {
+        historyStatusEl.textContent = "Cargando resultados pasados...";
+        historyEl.innerHTML = "";
+
+        try {
+          const params = new URLSearchParams({days: "3"});
+          if (refresh) params.set("refresh", "true");
+          const response = await fetch(`/matches/history?${params.toString()}`);
+          const data = await response.json();
+          if (!data.ok) throw new Error(data.error || "No se pudo cargar el historial");
+          historyStatusEl.textContent = `${data.count} partidos terminados en los ultimos ${data.days} dias`;
+          historyEl.innerHTML = data.matches.map(historyCard).join("");
+        } catch (error) {
+          historyStatusEl.textContent = error.message;
+        }
+      }
+
+      function historyCard(match) {
+        return `
+          <article class="card">
+            <div class="meta">
+              <strong class="league">${match.league?.name || "Liga sin dato"}</strong>
+              <span>${fmtTime(match.date)}</span>
+            </div>
+            <div class="teams">
+              <div class="team">${logo(match.home_team?.logo)}<span>${match.home_team?.name || "Local"}</span></div>
+              <div class="team">${logo(match.away_team?.logo)}<span>${match.away_team?.name || "Visitante"}</span></div>
+            </div>
+            <div class="combo-line"><span>Resultado</span><b>${match.result?.score || "S/D"}</b></div>
+            <div class="combo-line"><span>Ganador</span><b>${match.result?.winner || "S/D"}</b></div>
+            <div class="combo-line"><span>Goles totales</span><b>${match.result?.total_goals ?? "S/D"}</b></div>
+            <div class="combo-line"><span>Ambos anotaron</span><b>${match.result?.both_scored ? "Si" : "No"}</b></div>
+          </article>
+        `;
+      }
+
+      function cardCombos(matchId) {
+        const picks = comboPicksByFixture.get(String(matchId)) || [];
+        if (!picks.length) {
+          return "";
+        }
+        return `
+          <div class="card-combos">
+            <strong>En combinadas</strong>
+            ${picks.map((pick) => `
+              <div class="card-combo">
+                <div class="card-combo-title">
+                  <span>${pick.combo_name}</span>
+                  <span>${pick.confidence || pick.combo_risk}</span>
+                </div>
+                <small>${translateMarket(pick.market)} · ${pick.category || "S/D"}</small>
+                <div>${translateOption(pick.pick)} · ${pick.odd ?? "S/D"} · ${pick.probability ?? "S/D"}%</div>
+                <small>Stake: ${pick.stake || "S/D"} · Valor: ${pick.value_gap ?? "S/D"}%</small>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function comboCard(combo) {
+        const picks = combo.picks || [];
+        return `
+          <article class="combo-card">
+            <h3>${combo.name}</h3>
+            <div class="combo-line">
+              <span>Riesgo</span>
+              <b>${combo.risk}</b>
+            </div>
+            <div class="combo-line">
+              <span>Cuota combinada</span>
+              <b>${combo.combined_odd ?? "S/D"}</b>
+            </div>
+            <div class="combo-line">
+              <span>Probabilidad estimada</span>
+              <b>${combo.estimated_probability ?? "S/D"}%</b>
+            </div>
+            <div class="combo-line">
+              <span>Mercados usados</span>
+              <b>${[...new Set(picks.map((pick) => pick.category).filter(Boolean))].join(", ") || "S/D"}</b>
+            </div>
+            ${picks.length ? picks.map((pick) => `
+              <div class="combo-pick">
+                <strong>${pick.match}</strong>
+                <div class="combo-line"><span>Pick</span><b>${translateOption(pick.pick)}</b></div>
+                <div class="combo-line"><span>Mercado</span><b>${translateMarket(pick.market)}</b></div>
+                <div class="combo-line"><span>Tipo</span><b>${pick.category || "S/D"}</b></div>
+                <div class="combo-line"><span>Prob.</span><b>${pick.probability ?? "S/D"}%</b></div>
+                <div class="combo-line"><span>Cuota</span><b>${pick.odd ?? "S/D"}</b></div>
+                <div class="status">${pick.reason || ""}</div>
+              </div>
+            `).join("") : `<p class="status">No hay datos suficientes.</p>`}
+          </article>
+        `;
+      }
+
+      function probRow(label, value) {
+        const percent = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+        return `
+          <div class="prob-row">
+            <div>
+              <div>${label}</div>
+              <div class="track"><div class="fill" style="width: ${percent}%"></div></div>
+            </div>
+            <strong>${Number.isFinite(value) ? `${percent}%` : "S/D"}</strong>
+          </div>
+        `;
+      }
+
+      async function showPrediction(matchId) {
+        modalTitle.textContent = "Cargando...";
+        modalSubtitle.textContent = `Partido ${matchId}`;
+        predictionBody.innerHTML = "";
+        dialog.showModal();
+
+        try {
+          const response = await fetch(`/matches/${matchId}/analysis`);
+          const data = await response.json();
+          if (!data.ok) throw new Error(data.error || "No hay analisis disponible");
+
+          const homeName = data.teams?.home?.name || "Local";
+          const awayName = data.teams?.away?.name || "Visitante";
+          modalTitle.textContent = `${homeName} vs ${awayName}`;
+          modalSubtitle.textContent = data.league?.name || "Analisis";
+          predictionBody.innerHTML = `
+            <div class="prob">
+              ${probRow(`${homeName} gana`, data.probabilities?.home_win)}
+              ${probRow("Empate", data.probabilities?.draw)}
+              ${probRow(`${awayName} gana`, data.probabilities?.away_win)}
+            </div>
+            ${data.advice ? `<div class="note"><strong>Sugerencia:</strong> ${translateAdvice(data.advice)}</div>` : ""}
+            ${data.under_over ? `<div class="note"><strong>Goles:</strong> ${data.under_over}</div>` : ""}
+            ${matchSuggestionsBlock(data.odds_markets)}
+            ${statsBlock(data.statistics)}
+            ${marketsBlock(data.odds_markets)}
+            ${errorsBlock(data.errors)}
+          `;
+        } catch (error) {
+          modalTitle.textContent = "Sin analisis";
+          predictionBody.innerHTML = `<p class="status">${error.message}</p>`;
+        }
+      }
+
+      function labelForStat(key) {
+        const labels = {
+          shots_on_goal: "Tiros al arco",
+          shots_off_goal: "Tiros afuera",
+          total_shots: "Tiros totales",
+          blocked_shots: "Tiros bloqueados",
+          corners: "Corners",
+        possession: "Posesion",
+          goalkeeper_saves: "Atajadas",
+          throwins: "Saques de banda",
+          fouls: "Faltas",
+          offsides: "Offsides",
+        };
+        return labels[key] || key;
+      }
+
+      function statsBlock(statistics) {
+        if (!statistics?.home && !statistics?.away) return "";
+        const keys = [
+          "shots_on_goal",
+          "total_shots",
+          "corners",
+          "throwins",
+          "possession",
+          "fouls",
+        ];
+        return `
+          <h3 class="section-title">Estadisticas del partido</h3>
+          <div class="stats-grid">
+            ${["home", "away"].map((side) => {
+              const item = statistics?.[side];
+              if (!item) return "";
+              return `
+                <div class="stat-box">
+                  <strong>${item.team?.name || side}</strong>
+                  ${keys.map((key) => `
+                    <div class="stat-line">
+                      <span>${labelForStat(key)}</span>
+                      <b>${item.stats?.[key] ?? "S/D"}</b>
+                    </div>
+                  `).join("")}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }
+
+      function marketsBlock(markets) {
+        if (!markets?.length) return "";
+        return `
+          <h3 class="section-title">Mercados de apuestas</h3>
+          <div class="market-grid">
+            ${markets.slice(0, 6).map((market) => `
+              <div class="market-box">
+                <strong>${translateMarket(market.market)}</strong>
+                <div class="status">${market.bookmaker || ""}</div>
+                ${market.values.slice(0, 4).map((value) => `
+                  <div class="market-line">
+                    <span>${translateOption(value.label)}</span>
+                    <b>${value.odd ?? "S/D"} · ${value.implied_probability ?? "S/D"}%</b>
+                  </div>
+                `).join("")}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function marketPick(markets, marketName, labels, minProbability, minOdd, maxOdd) {
+        for (const market of markets || []) {
+          if (market.market !== marketName) continue;
+          for (const value of market.values || []) {
+            const label = String(value.label);
+            if (!labels.includes(label)) continue;
+            if ((value.implied_probability ?? 0) < minProbability) continue;
+            if ((value.odd ?? 0) < minOdd || (value.odd ?? 0) > maxOdd) continue;
+            return {
+              market: market.market,
+              label: value.label,
+              odd: value.odd,
+              probability: value.implied_probability,
+              bookmaker: market.bookmaker,
+            };
+          }
+        }
+        return null;
+      }
+
+      function comboFromMarkets(markets, name, rules) {
+        const usedMarkets = new Set();
+        const picks = [];
+        for (const rule of rules) {
+          const pick = marketPick(
+            markets,
+            rule.market,
+            rule.labels,
+            rule.minProbability,
+            rule.minOdd,
+            rule.maxOdd,
+          );
+          if (!pick || usedMarkets.has(pick.market)) continue;
+          picks.push(pick);
+          usedMarkets.add(pick.market);
+        }
+        if (!picks.length) return null;
+
+        const combinedOdd = picks.reduce((total, pick) => total * pick.odd, 1);
+        const estimatedProbability = picks.reduce(
+          (total, pick) => total * (pick.probability / 100),
+          1,
+        );
+
+        return {
+          name,
+          picks,
+          combinedOdd: combinedOdd.toFixed(2),
+          estimatedProbability: (estimatedProbability * 100).toFixed(1),
+        };
+      }
+
+      function matchSuggestionsBlock(markets) {
+        const combos = [
+          comboFromMarkets(markets, "Facil", [
+            {
+              market: "Goals Over/Under",
+              labels: ["Over 1.5", "Under 2.5", "Under 3.5"],
+              minProbability: 60,
+              minOdd: 1.15,
+              maxOdd: 1.65,
+            },
+            {
+              market: "Goals Over/Under First Half",
+              labels: ["Under 1.5", "Under 2.5"],
+              minProbability: 65,
+              minOdd: 1.1,
+              maxOdd: 1.55,
+            },
+          ]),
+          comboFromMarkets(markets, "Mas o menos", [
+            {
+              market: "Goals Over/Under",
+              labels: ["Over 2.5", "Under 2.5", "Over 1.5"],
+              minProbability: 45,
+              minOdd: 1.45,
+              maxOdd: 2.15,
+            },
+            {
+              market: "Both Teams Score",
+              labels: ["Yes", "No"],
+              minProbability: 45,
+              minOdd: 1.45,
+              maxOdd: 2.2,
+            },
+            {
+              market: "Corners Over Under",
+              labels: ["Over 8.5", "Under 8.5", "Over 9.5", "Under 9.5", "Over 10.5", "Under 10.5"],
+              minProbability: 45,
+              minOdd: 1.45,
+              maxOdd: 2.2,
+            },
+          ]),
+          comboFromMarkets(markets, "Muy dificil", [
+            {
+              market: "Goals Over/Under",
+              labels: ["Over 2.5", "Under 1.5", "Over 3.5"],
+              minProbability: 25,
+              minOdd: 2.2,
+              maxOdd: 8,
+            },
+            {
+              market: "Goals Over/Under First Half",
+              labels: ["Over 1.5", "Over 2.5"],
+              minProbability: 10,
+              minOdd: 2.2,
+              maxOdd: 9,
+            },
+            {
+              market: "Goals Over/Under - Second Half",
+              labels: ["Over 1.5", "Over 2.5"],
+              minProbability: 10,
+              minOdd: 2.2,
+              maxOdd: 9,
+            },
+          ]),
+        ].filter(Boolean);
+
+        if (!combos.length) return "";
+
+        return `
+          <h3 class="section-title">Combinadas posibles de este partido</h3>
+          <div class="market-grid">
+            ${combos.map((combo) => `
+              <div class="market-box">
+                <strong>${combo.name}</strong>
+                <div class="market-line">
+                  <span>Cuota</span>
+                  <b>${combo.combinedOdd}</b>
+                </div>
+                <div class="market-line">
+                  <span>Prob. estimada</span>
+                  <b>${combo.estimatedProbability}%</b>
+                </div>
+                ${combo.picks.map((pick) => `
+                  <div class="combo-pick">
+                    <strong>${translateMarket(pick.market)}</strong>
+                    <div class="market-line">
+                      <span>${translateOption(pick.label)}</span>
+                      <b>${pick.odd} · ${pick.probability}%</b>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      function errorsBlock(errors) {
+        const messages = Object.entries(errors || {})
+          .filter(([, value]) => value)
+          .map(([key, value]) => `${key}: ${value}`);
+        if (!messages.length) return "";
+        return `<div class="note"><strong>Datos faltantes:</strong> ${messages.join(" | ")}</div>`;
+      }
+
+      loadDashboard();
+    </script>
+  </body>
+</html>

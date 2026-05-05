@@ -5,3 +5,4 @@ venv/
 .DS_Store
 .idea/
 build/
+backend/.api_cache/
